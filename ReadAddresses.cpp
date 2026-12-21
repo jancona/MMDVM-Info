@@ -24,7 +24,7 @@
 #include <net/if.h>
 #include <arpa/inet.h>
 
-const socklen_t ADDR_LEN = 30;
+const socklen_t ADDR_LEN = INET6_ADDRSTRLEN;	// the longest IPv6 address
 
 CReadAddresses::CReadAddresses()
 {
@@ -89,6 +89,10 @@ bool CReadAddresses::read() const
 
 					case AF_INET6: {
 							struct sockaddr_in6* in6 = (struct sockaddr_in6*)addr;
+							// Every interface has a link-local address, of little use
+							// to anyone, and it could replace a better one
+							if (IN6_IS_ADDR_LINKLOCAL(&in6->sin6_addr))
+								break;
 							const char* ret = ::inet_ntop(AF_INET6, &in6->sin6_addr, address, ADDR_LEN);
 							if (ret != nullptr) {
 								addrData ipv6;
